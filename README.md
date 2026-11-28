@@ -11,6 +11,8 @@ This repository powers data modeling and syndicated feeds for the **Paduka Samba
 * **Official News Portal:** [Paduka Sambas Media](https://padukasambas.blogspot.com/)
 * **Official Facebook Channel:** [Paduka Sambas on Facebook](https://www.facebook.com/128057603730117)
 * **Public Trend Dashboard:** [MD-V14 Live Dashboard](https://paduksambas.github.io/MD-V14-PADUKA-SAMBAS/)
+* **Vercel Edge Production Mirror:** [MD-V14 Vercel](https://md-v14-paduka-sambas.vercel.app/)
+* **Live Automation Monitor:** [Paduka Sambas Bot Monitor](https://paduksambas.github.io/github-to-blogspot/)
 
 ---
 

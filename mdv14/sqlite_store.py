@@ -1,6 +1,7 @@
 """Persistent SQLite history for MD V14 trend signals and score observations."""
 from __future__ import annotations
 
+import contextlib
 import json
 import sqlite3
 from datetime import datetime, timezone
@@ -41,11 +42,16 @@ class SQLiteTrendStore:
                     ON observations(signal_id, observed_at, observation_id);
             """)
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextlib.contextmanager
+    def _connect(self):
         db = sqlite3.connect(self.path, timeout=10)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
-        return db
+        try:
+            yield db
+            db.commit()
+        finally:
+            db.close()
 
     def record_signals(
         self, signals: Iterable[dict[str, Any]], observed_at: str | None = None
