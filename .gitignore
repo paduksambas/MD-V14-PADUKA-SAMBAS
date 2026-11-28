@@ -10,3 +10,10 @@ mdv14-history.sqlite3-*
 .env
 .env.*
 !.env.example
+
+# Python cache & test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+test_report.json
+test_dash.html
