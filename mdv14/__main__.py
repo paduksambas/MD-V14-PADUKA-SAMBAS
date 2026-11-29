@@ -20,6 +20,7 @@ from .public_assets import fetch_public_asset_data
 from .commodity_data import fetch_world_bank_commodity_data
 from .indonesia_intelligence import build_indonesia_economic_intelligence
 from .regional_intelligence import build_regional_intelligence, fetch_bps_region_catalog, fetch_bps_regional_tables, load_bps_public_export
+from .content_team import ContentTeamOrchestrator
 
 
 def main() -> int:
@@ -44,6 +45,9 @@ def main() -> int:
     parser.add_argument("--bps-tables-config", default=None, help="Optional JSON configuration of bounded BPS domain/variable/period requests.")
     parser.add_argument("--bps-public-export", default=None, help="Optional public BPS export file (.csv, .xlsx or .json); no API key required.")
     parser.add_argument("--bps-public-config", default=None, help="JSON column mapping/default metadata for --bps-public-export.")
+    parser.add_argument("--content-team", action="store_true", help="Generate Facebook editorial content package using the 8-Agent team from top brief signals.")
+    parser.add_argument("--content-topic", default=None, help="Explicit topic headline for the 8-Agent Facebook content engine.")
+    parser.add_argument("--content-output-md", default=None, help="Markdown file path to save the 8-Agent editorial dossier.")
     args = parser.parse_args()
 
     if args.limit < 1:
@@ -186,6 +190,19 @@ def main() -> int:
             item["advanced_intelligence"] = match["advanced_intelligence"]
             if store:
                 item["history"] = match.get("history")
+
+    if args.content_team or args.content_topic:
+        orchestrator = ContentTeamOrchestrator()
+        target_topic = args.content_topic
+        if not target_topic and report["daily_brief"]["top_signals"]:
+            target_topic = report["daily_brief"]["top_signals"][0]["title"]
+        target_topic = target_topic or "Isu Kebijakan Strategis dan Stabilitas Ekonomi"
+        pkg = orchestrator.run_on_topic(target_topic)
+        report["content_team_package"] = pkg.to_dict()
+        if args.content_output_md:
+            md_path = Path(args.content_output_md)
+            md_path.parent.mkdir(parents=True, exist_ok=True)
+            md_path.write_text(orchestrator.render_markdown_package(pkg), encoding="utf-8")
 
     save_json_atomic(args.output, report)
     if args.dashboard:
