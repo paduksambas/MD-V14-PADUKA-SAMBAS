@@ -26,7 +26,8 @@ from mdv14.content_team.agents import (
     InterviewerAgent,
     VisualDesignerAgent,
     DailyPlannerAgent,
-    BusinessPlannerAgent
+    BusinessPlannerAgent,
+    OperationsSentinelAgent
 )
 from mdv14.content_team.pipeline import FacebookContentProductionPipeline
 from mdv14.content_team.orchestrator import ContentTeamOrchestrator
@@ -108,6 +109,16 @@ class TestContentTeamAgents(unittest.TestCase):
         plan: PerformanceOptimizationPlan = res["business_performance_plan"]
         self.assertTrue(len(plan.ab_testing_recommendations) >= 2)
         self.assertIsNotNone(plan.projected_reach_tier)
+
+    def test_agent_09_operations_sentinel(self):
+        agent = OperationsSentinelAgent()
+        res = agent.execute({"recent_run_status": "success"})
+        self.assertEqual(res["status"], "COMPLETED")
+        self.assertEqual(res["operational_state"], "SYSTEM_HEALTHY")
+        self.assertTrue(res["auto_click_ready"])
+
+        res_delayed = agent.execute({"recent_run_status": "delayed"})
+        self.assertEqual(res_delayed["operational_state"], "DISPATCH_TRIGGERED")
 
 
 class TestQualityScorer(unittest.TestCase):

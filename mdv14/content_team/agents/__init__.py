@@ -8,6 +8,7 @@ from .news_reporter import NewsReporterAgent
 from .interviewer import InterviewerAgent
 from .daily_planner import DailyPlannerAgent
 from .business_planner import BusinessPlannerAgent
+from .operations_sentinel import OperationsSentinelAgent
 
 __all__ = [
     "BaseContentAgent",
@@ -19,4 +20,5 @@ __all__ = [
     "InterviewerAgent",
     "DailyPlannerAgent",
     "BusinessPlannerAgent",
+    "OperationsSentinelAgent",
 ]

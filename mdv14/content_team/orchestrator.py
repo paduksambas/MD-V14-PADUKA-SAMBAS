@@ -44,6 +44,7 @@ class ContentTeamOrchestrator:
             self.pipeline.visual_designer_agent.get_persona(),
             self.pipeline.daily_planner_agent.get_persona(),
             self.pipeline.business_planner_agent.get_persona(),
+            self.pipeline.operations_sentinel_agent.get_persona(),
         ]
 
     def render_markdown_package(self, package: ProductionPackage) -> str:
