@@ -174,8 +174,17 @@ jobs:
             --dashboard build/monitoring-dashboard.html \
             --economic-countries ID,US,CN \
             --economic-start-year 2020 \
+            --content-team \
+            --content-output-md build/latest-content-dossier.md \
             $(if [ -f examples/bps-regional-tables.json ]; then printf '%s' '--bps-tables-config examples/bps-regional-tables.json'; fi) \
             >/dev/null
+      - name: Publish 8-Agent Editorial Dossier to Step Summary
+        if: always()
+        run: |
+          if [ -f build/latest-content-dossier.md ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            cat build/latest-content-dossier.md >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Sync BPS observations to Airtable
         if: success()
         env:
