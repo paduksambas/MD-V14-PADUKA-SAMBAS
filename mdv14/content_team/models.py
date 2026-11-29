@@ -92,7 +92,7 @@ class ResearchDossier:
 
 @dataclass
 class ContentDraft:
-    """Agent 03 (Writer) output."""
+    """Agent 03 (Writer) output for Facebook social copy."""
     headline_hook: str
     opening_hook: str
     narrative_body: str
@@ -102,6 +102,51 @@ class ContentDraft:
     estimated_reading_time_seconds: int
     anti_machine_score: float  # Scale 0-100 indicating natural human flow
     clickbait_check_passed: bool
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class BloggerArticleDraft:
+    """Agent 03 (Writer) output specifically for long-form Blogger/Blogspot journalism."""
+    title: str
+    slug: str
+    labels: List[str]
+    meta_description: str
+    status: str  # "draft" or "publish"
+    date_str: str  # "YYYY-MM-DD"
+    thumbnail_url: str
+    lead_paragraph: str
+    sections: List[Dict[str, str]]  # List of {"heading": "## ...", "content": "..."}
+    quote_block: str
+    regional_sambas_context: str
+    conclusion_and_cta: str
+    reference_sources: List[str]
+    full_markdown: str
+    estimated_word_count: int
+    estimated_reading_time_minutes: int
+    anti_machine_score: float
+
+    @property
+    def word_count(self) -> int:
+        return self.estimated_word_count
+
+    @property
+    def markdown_article(self) -> str:
+        return self.full_markdown
+
+    @property
+    def subheadings(self) -> List[str]:
+        return [sec.get("heading", "") for sec in self.sections]
+
+    @property
+    def bps_data_integration(self) -> str:
+        return self.regional_sambas_context
+
+    @property
+    def inverted_pyramid_structure(self) -> bool:
+        return True
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -215,11 +260,14 @@ class ProductionPackage:
     editorial_schedule: EditorialSchedule
     quality_scorecard: QualityScorecard
     business_performance_plan: PerformanceOptimizationPlan
+    channel: str = "facebook"  # "facebook" or "blogger"
+    blogger_draft: Optional[BloggerArticleDraft] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        res = {
             "production_id": self.production_id,
             "created_at_wib": self.created_at_wib,
+            "channel": self.channel,
             "topic_headline": self.topic_headline,
             "marketing_strategy": self.marketing_strategy.to_dict(),
             "news_intelligence": self.news_intelligence.to_dict(),
@@ -231,3 +279,6 @@ class ProductionPackage:
             "quality_scorecard": self.quality_scorecard.to_dict(),
             "business_performance_plan": self.business_performance_plan.to_dict(),
         }
+        if self.blogger_draft:
+            res["blogger_draft"] = self.blogger_draft.to_dict()
+        return res

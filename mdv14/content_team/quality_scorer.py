@@ -5,6 +5,7 @@ import re
 from typing import Dict, List, Tuple
 from .models import (
     ContentDraft,
+    BloggerArticleDraft,
     ResearchDossier,
     InteractionPlan,
     VisualDesignBrief,
@@ -36,7 +37,7 @@ class QualityScorer:
         self,
         strategy: ContentStrategy,
         research: ResearchDossier,
-        draft: ContentDraft,
+        draft: ContentDraft | BloggerArticleDraft,
         interaction: InteractionPlan,
         visual: VisualDesignBrief
     ) -> QualityScorecard:
@@ -187,37 +188,43 @@ class QualityScorer:
 
     # ----------------- Scoring Heuristics -----------------
 
-    def _score_hook(self, draft: ContentDraft) -> Tuple[float, str]:
+    def _score_hook(self, draft: ContentDraft | BloggerArticleDraft) -> Tuple[float, str]:
         score = 80.0
         notes = []
 
-        hook = draft.opening_hook or draft.headline_hook
+        if isinstance(draft, BloggerArticleDraft):
+            hook = draft.lead_paragraph or draft.title
+            clickbait_ok = True
+        else:
+            hook = draft.opening_hook or draft.headline_hook
+            clickbait_ok = draft.clickbait_check_passed
+
         if not hook:
-            return 40.0, "Hook tidak ditemukan."
+            return 40.0, "Hook / Lead tidak ditemukan."
 
         length = len(hook)
-        if 20 <= length <= 130:
+        if 20 <= length <= 350:
             score += 10.0
-            notes.append("Panjang hook ideal untuk feed mobile.")
+            notes.append("Panjang hook/lead ideal untuk keterbacaan.")
         else:
             score -= 5.0
-            notes.append("Panjang hook kurang optimal (terlalu pendek/panjang).")
+            notes.append("Panjang hook kurang optimal.")
 
         # Check curiosity keywords
-        curiosity_markers = ["mengapa", "ternyata", "alasan", "fakta", "rahasia", "bagaimana", "siapa sangka", "terungkap", "angka", "lonjakan"]
+        curiosity_markers = ["mengapa", "ternyata", "alasan", "fakta", "rahasia", "bagaimana", "siapa sangka", "terungkap", "angka", "lonjakan", "analisis", "sorotan", "isu"]
         if any(w in hook.lower() for w in curiosity_markers):
             score += 8.0
             notes.append("Memuat pemantik rasa ingin tahu.")
 
         # Check for deceptive clickbait
-        if not draft.clickbait_check_passed:
+        if not clickbait_ok:
             score -= 25.0
             notes.append("Peringatan: Berpotensi clickbait menyesatkan.")
 
         score = max(30.0, min(100.0, score))
         return score, "; ".join(notes) or "Hook memadai."
 
-    def _score_relevance(self, strategy: ContentStrategy, draft: ContentDraft) -> Tuple[float, str]:
+    def _score_relevance(self, strategy: ContentStrategy, draft: ContentDraft | BloggerArticleDraft) -> Tuple[float, str]:
         score = 85.0
         notes = []
 
@@ -226,18 +233,18 @@ class QualityScorer:
             notes.append("Selaras dengan isu dan kebutuhan audiens.")
 
         # Check communication tone
-        caption = draft.formatted_caption
-        if "\n" in caption and len(caption.split("\n\n")) >= 2:
+        content_text = draft.full_markdown if isinstance(draft, BloggerArticleDraft) else draft.formatted_caption
+        if "\n" in content_text and len(content_text.split("\n\n")) >= 2:
             score += 5.0
-            notes.append("Struktur caption renggang dan nyaman dibaca.")
+            notes.append("Struktur teks renggang dan nyaman dibaca.")
         else:
             score -= 8.0
-            notes.append("Caption terlalu padat, kurang pemisah paragraf.")
+            notes.append("Teks terlalu padat, kurang pemisah paragraf.")
 
         score = max(30.0, min(100.0, score))
         return score, "; ".join(notes)
 
-    def _score_accuracy(self, research: ResearchDossier, draft: ContentDraft) -> Tuple[float, str]:
+    def _score_accuracy(self, research: ResearchDossier, draft: ContentDraft | BloggerArticleDraft) -> Tuple[float, str]:
         score = 85.0
         notes = []
 
@@ -259,7 +266,7 @@ class QualityScorer:
         score = max(30.0, min(100.0, score))
         return score, "; ".join(notes)
 
-    def _score_storytelling(self, draft: ContentDraft) -> Tuple[float, str]:
+    def _score_storytelling(self, draft: ContentDraft | BloggerArticleDraft) -> Tuple[float, str]:
         score = 82.0
         notes = []
 
@@ -271,18 +278,27 @@ class QualityScorer:
             notes.append("Terlalu kaku atau terasa seperti terjemahan mesin.")
 
         # Check length
-        words = len(draft.formatted_caption.split())
-        if 80 <= words <= 450:
-            score += 5.0
-            notes.append(f"Panjang ideal ({words} kata) untuk engagement Facebook.")
-        elif words < 50:
-            score -= 8.0
-            notes.append(f"Terlalu singkat ({words} kata) untuk storytelling mendalam.")
+        content_text = draft.full_markdown if isinstance(draft, BloggerArticleDraft) else draft.formatted_caption
+        words = len(content_text.split())
+        if isinstance(draft, BloggerArticleDraft):
+            if 300 <= words <= 2000:
+                score += 5.0
+                notes.append(f"Panjang artikel mendalam ({words} kata) standar jurnalisme Blog.")
+            elif words < 250:
+                score -= 8.0
+                notes.append(f"Artikel terlalu pendek ({words} kata) untuk analisis Blog.")
+        else:
+            if 80 <= words <= 450:
+                score += 5.0
+                notes.append(f"Panjang ideal ({words} kata) untuk engagement Facebook.")
+            elif words < 50:
+                score -= 8.0
+                notes.append(f"Terlalu singkat ({words} kata) untuk storytelling mendalam.")
 
         score = max(30.0, min(100.0, score))
         return score, "; ".join(notes)
 
-    def _score_interaction(self, interaction: InteractionPlan, draft: ContentDraft) -> Tuple[float, str]:
+    def _score_interaction(self, interaction: InteractionPlan, draft: ContentDraft | BloggerArticleDraft) -> Tuple[float, str]:
         score = 80.0
         notes = []
 
@@ -305,9 +321,9 @@ class QualityScorer:
         score = 85.0
         notes = []
 
-        if visual.canvas_ratio in ["4:5", "9:16", "1:1", "carousel"]:
+        if visual.canvas_ratio in ["4:5", "9:16", "1:1", "16:9", "carousel"]:
             score += 5.0
-            notes.append(f"Format rasio kanvas ({visual.canvas_ratio}) standar mobile Facebook.")
+            notes.append(f"Format rasio kanvas ({visual.canvas_ratio}) standar publikasi.")
 
         if visual.mobile_safe_zone_rules:
             score += 5.0
@@ -319,7 +335,7 @@ class QualityScorer:
         score = max(30.0, min(100.0, score))
         return score, "; ".join(notes)
 
-    def _score_originality(self, research: ResearchDossier, draft: ContentDraft) -> Tuple[float, str]:
+    def _score_originality(self, research: ResearchDossier, draft: ContentDraft | BloggerArticleDraft) -> Tuple[float, str]:
         score = 85.0
         notes = []
 
@@ -330,11 +346,11 @@ class QualityScorer:
         score = max(30.0, min(100.0, score))
         return score, "; ".join(notes)
 
-    def _score_cta(self, draft: ContentDraft) -> Tuple[float, str]:
+    def _score_cta(self, draft: ContentDraft | BloggerArticleDraft) -> Tuple[float, str]:
         score = 85.0
         notes = []
 
-        cta = draft.call_to_action
+        cta = draft.conclusion_and_cta if isinstance(draft, BloggerArticleDraft) else draft.call_to_action
         if not cta:
             return 50.0, "Call to action tidak ditemukan."
 

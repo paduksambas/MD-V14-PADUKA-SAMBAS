@@ -6,6 +6,7 @@ from .models import (
     NewsIntelligence,
     ResearchDossier,
     ContentDraft,
+    BloggerArticleDraft,
     InteractionPlan,
     VisualDesignBrief,
     EditorialSchedule,
@@ -15,7 +16,7 @@ from .models import (
     ProductionPackage
 )
 from .quality_scorer import QualityScorer, RUBRIC_WEIGHTS
-from .pipeline import FacebookContentProductionPipeline
+from .pipeline import FacebookContentProductionPipeline, BloggerContentProductionPipeline
 from .orchestrator import ContentTeamOrchestrator
 
 __all__ = [
@@ -25,6 +26,7 @@ __all__ = [
     "NewsIntelligence",
     "ResearchDossier",
     "ContentDraft",
+    "BloggerArticleDraft",
     "InteractionPlan",
     "VisualDesignBrief",
     "EditorialSchedule",
@@ -35,5 +37,6 @@ __all__ = [
     "QualityScorer",
     "RUBRIC_WEIGHTS",
     "FacebookContentProductionPipeline",
+    "BloggerContentProductionPipeline",
     "ContentTeamOrchestrator",
 ]
