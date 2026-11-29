@@ -13,7 +13,8 @@ from .agents import (
     InterviewerAgent,
     VisualDesignerAgent,
     DailyPlannerAgent,
-    BusinessPlannerAgent
+    BusinessPlannerAgent,
+    OperationsSentinelAgent
 )
 from .models import ProductionPackage
 from .quality_scorer import QualityScorer
@@ -46,6 +47,7 @@ class FacebookContentProductionPipeline:
         self.visual_designer_agent = VisualDesignerAgent()
         self.daily_planner_agent = DailyPlannerAgent()
         self.business_planner_agent = BusinessPlannerAgent()
+        self.operations_sentinel_agent = OperationsSentinelAgent()
 
         self.quality_scorer = QualityScorer(minimum_publish_threshold=minimum_quality_score)
 
