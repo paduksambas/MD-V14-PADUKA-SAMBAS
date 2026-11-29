@@ -20,7 +20,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-json", type=str, default=None, help="Jalur simpan hasil produksi dalam JSON")
     parser.add_argument("--output-md", type=str, default=None, help="Jalur simpan dokumen editorial dossier dalam Markdown")
     parser.add_argument("--list-agents", action="store_true", help="Tampilkan daftar lengkap 8 agen, jabatan, dan pola berpikirnya")
-    parser.add_argument("--min-score", type=float, default=80.0, help="Nilai ambang batas kelulusan standar konten 100%")
+    parser.add_argument("--min-score", type=float, default=80.0, help="Nilai ambang batas kelulusan standar konten 100%%")
 
     args = parser.parse_args(argv)
     orchestrator = ContentTeamOrchestrator(minimum_quality_score=args.min_score)

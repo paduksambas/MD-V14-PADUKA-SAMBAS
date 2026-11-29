@@ -229,6 +229,24 @@ class TestPipelineAndOrchestrator(unittest.TestCase):
             finally:
                 sys.argv = old_argv
 
+    def test_cli_main_help_and_list_agents(self):
+        import io
+        import contextlib
+        # Test --help does not raise ValueError
+        with contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                cli_main(["--help"])
+            self.assertEqual(cm.exception.code, 0)
+
+        # Test --list-agents prints all 9 personas
+        f = io.StringIO()
+        with contextlib.redirect_stdout(f):
+            ret = cli_main(["--list-agents"])
+            self.assertEqual(ret, 0)
+        output = f.getvalue()
+        self.assertIn("DAFTAR 8 AGEN TIM KONTEN REDAKSI PADUKA SAMBAS", output)
+        self.assertIn("Operations Sentinel", output)
+
 
 if __name__ == "__main__":
     unittest.main()
