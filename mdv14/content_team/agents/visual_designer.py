@@ -60,7 +60,14 @@ class VisualDesignerAgent(BaseContentAgent):
         topic = (draft.headline_hook if draft else inputs.get("topic") or "Visual Berita Utama")
 
         # Determine canvas ratio
-        if "story" in format_type or "9_16" in format_type:
+        if "blogger" in format_type or inputs.get("channel") == "blogger":
+            canvas_ratio = "16:9"  # Standard Blogger landscape header banner
+            safe_zones = [
+                "Rasio landscape 16:9 (1200x675 px) optimal untuk Google Discover & OpenGraph Blogspot",
+                "Fokuskan teks judul dan subjek foto di tengah bidang (center safe-area)",
+                "Margin 50px di seluruh sisi untuk kompatibilitas tampilan thumbnail desktop & mobile"
+            ]
+        elif "story" in format_type or "9_16" in format_type:
             canvas_ratio = "9:16"
             safe_zones = [
                 "Batas atas 280px bebas dari teks penting (tertutup header UI Story Facebook)",

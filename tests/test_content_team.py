@@ -10,6 +10,7 @@ from mdv14.content_team.models import (
     NewsIntelligence,
     ResearchDossier,
     ContentDraft,
+    BloggerArticleDraft,
     InteractionPlan,
     VisualDesignBrief,
     EditorialSchedule,
@@ -23,13 +24,17 @@ from mdv14.content_team.agents import (
     NewsReporterAgent,
     ResearchAssistantAgent,
     WriterAgent,
+    BloggerWriterAgent,
     InterviewerAgent,
     VisualDesignerAgent,
     DailyPlannerAgent,
     BusinessPlannerAgent,
     OperationsSentinelAgent
 )
-from mdv14.content_team.pipeline import FacebookContentProductionPipeline
+from mdv14.content_team.pipeline import (
+    FacebookContentProductionPipeline,
+    BloggerContentProductionPipeline
+)
 from mdv14.content_team.orchestrator import ContentTeamOrchestrator
 from mdv14.content_team.cli import main as cli_main
 
@@ -74,6 +79,20 @@ class TestContentTeamAgents(unittest.TestCase):
         self.assertTrue(draft.anti_machine_score >= 80.0)
         self.assertTrue(draft.clickbait_check_passed)
         self.assertIn("PadukaSambas", draft.formatted_caption)
+
+    def test_agent_03b_blogger_writer(self):
+        agent = BloggerWriterAgent()
+        res = agent.execute({"topic": "Potensi Hilirisasi Perikanan Sambas"})
+        self.assertIn("blogger_draft", res)
+        draft: BloggerArticleDraft = res["blogger_draft"]
+        self.assertTrue(draft.word_count >= 500)
+        self.assertTrue(len(draft.subheadings) >= 3)
+        self.assertIn("BPS", draft.bps_data_integration)
+        self.assertTrue(draft.anti_machine_score >= 80.0)
+        self.assertTrue(draft.inverted_pyramid_structure)
+        self.assertEqual(agent.get_persona().job_title, "Senior Long-Form Investigative & SEO Journalist")
+        self.assertIn("title: ", draft.markdown_article)
+        self.assertIn("## ", draft.markdown_article)
 
     def test_agent_06_interviewer(self):
         agent = InterviewerAgent()
@@ -229,6 +248,84 @@ class TestPipelineAndOrchestrator(unittest.TestCase):
             finally:
                 sys.argv = old_argv
 
+    def test_blogger_content_pipeline(self):
+        pipeline = BloggerContentProductionPipeline(minimum_quality_score=80.0)
+        pkg = pipeline.produce({"topic": "Pengembangan Sentra Jeruk Sambas Berbasis Riset"})
+        self.assertEqual(pkg.channel, "blogger")
+        self.assertIsNotNone(pkg.blogger_draft)
+        self.assertEqual(pkg.visual_brief.canvas_ratio, "16:9")
+        self.assertEqual(pkg.editorial_schedule.content_format, "blogger_article")
+        self.assertTrue(pkg.quality_scorecard.total_score >= 80.0)
+        self.assertEqual(pkg.quality_scorecard.verdict, "PUBLISH_READY")
+
+    def test_blogger_orchestrator_and_markdown(self):
+        package = self.orchestrator.run_on_topic(
+            topic="Digitalisasi UMKM Sambas Menuju Pasar Global",
+            channel="blogger"
+        )
+        self.assertEqual(package.channel, "blogger")
+        self.assertIsNotNone(package.blogger_draft)
+        dossier_md = self.orchestrator.render_markdown_package(package)
+        self.assertIn("DOSSIER PRODUKSI ARTIKEL BLOGGER", dossier_md)
+        self.assertIn("ARTIKEL JURNALISME PANJANG BLOGGER", dossier_md)
+
+        article_md = self.orchestrator.render_blogger_post_markdown(package)
+        self.assertIn("---", article_md)
+        self.assertIn("title: ", article_md)
+        self.assertIn("labels: ", article_md)
+        self.assertIn("## Sorotan Statistik BPS", article_md)
+
+    def test_cli_blogger_execution(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            json_path = os.path.join(tmpdir, "blogger.json")
+            md_path = os.path.join(tmpdir, "blogger_dossier.md")
+            article_path = os.path.join(tmpdir, "blogger_article.md")
+            code = cli_main([
+                "--channel", "blogger",
+                "--topic", "Strategi Peningkatan IPM Kabupaten Sambas",
+                "--output-json", json_path,
+                "--output-md", md_path,
+                "--output-article-md", article_path
+            ])
+            self.assertEqual(code, 0)
+            self.assertTrue(os.path.exists(json_path))
+            self.assertTrue(os.path.exists(md_path))
+            self.assertTrue(os.path.exists(article_path))
+
+            with open(article_path, "r", encoding="utf-8") as f:
+                art_content = f.read()
+            self.assertIn("title: ", art_content)
+            self.assertIn("BPS", art_content)
+
+    def test_top_level_main_content_team_blogger(self):
+        from mdv14.__main__ import main as top_level_main
+        import sys
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_report = os.path.join(tmpdir, "report.json")
+            out_md = os.path.join(tmpdir, "content.md")
+            out_art = os.path.join(tmpdir, "article.md")
+            old_argv = sys.argv
+            try:
+                sys.argv = [
+                    "mdv14",
+                    "--output", out_report,
+                    "--content-team",
+                    "--content-channel", "blogger",
+                    "--content-topic", "Peluang Hilirisasi Komoditas Sambas",
+                    "--content-output-md", out_md,
+                    "--content-output-article-md", out_art
+                ]
+                ret = top_level_main()
+                self.assertEqual(ret, 0)
+                self.assertTrue(os.path.exists(out_report))
+                self.assertTrue(os.path.exists(out_md))
+                self.assertTrue(os.path.exists(out_art))
+                with open(out_report, "r", encoding="utf-8") as f:
+                    rep_data = json.load(f)
+                self.assertEqual(rep_data["content_team_package"]["channel"], "blogger")
+            finally:
+                sys.argv = old_argv
+
     def test_cli_main_help_and_list_agents(self):
         import io
         import contextlib
@@ -244,7 +341,7 @@ class TestPipelineAndOrchestrator(unittest.TestCase):
             ret = cli_main(["--list-agents"])
             self.assertEqual(ret, 0)
         output = f.getvalue()
-        self.assertIn("DAFTAR 8 AGEN TIM KONTEN REDAKSI PADUKA SAMBAS", output)
+        self.assertIn("TIM KONTEN REDAKSI PADUKA SAMBAS", output)
         self.assertIn("Operations Sentinel", output)
 
 

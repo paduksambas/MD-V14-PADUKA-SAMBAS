@@ -59,7 +59,11 @@ class DailyPlannerAgent(BaseContentAgent):
         # Story 9:16: 08:12, 21:12
         # Text Discussion: 19:15
         # Reels: 11:30, 16:30
-        if "story" in format_type or "9_16" in format_type:
+        if "blogger" in format_type or inputs.get("channel") == "blogger":
+            target_slot = inputs.get("slot_wib", "12:30 WIB")
+            pillar_name = "Jurnalisme Mendalam & Analisis Kebijakan Blogspot (Slot: 07:30, 12:30, 17:30, 20:30 WIB)"
+            priority = "P1_URGENT"
+        elif "story" in format_type or "9_16" in format_type:
             target_slot = "21:12 WIB"
             pillar_name = "Kilas Cepat 24 Jam"
             priority = "P1_URGENT"

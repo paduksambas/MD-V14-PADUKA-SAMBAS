@@ -14,11 +14,13 @@ def main(argv: list[str] | None = None) -> int:
         prog="python -m mdv14.content_team.cli",
         description="Paduka Sambas 8-Agent Editorial Content Production Engine"
     )
+    parser.add_argument("--channel", type=str, default="facebook", choices=["facebook", "blogger"], help="Kanal target editorial: 'facebook' (Social Copy) atau 'blogger' (Artikel Panjang Jurnalistik)")
     parser.add_argument("--topic", type=str, default=None, help="Topik berita atau isu kebijakan untuk diproses")
     parser.add_argument("--category", type=str, default="Nasional & Kebijakan", help="Kategori berita")
-    parser.add_argument("--format", type=str, default="feed_card_4_5", choices=["feed_card_4_5", "story_9_16", "discussion_text", "reels_script"], help="Format target postingan")
+    parser.add_argument("--format", type=str, default=None, choices=["feed_card_4_5", "story_9_16", "discussion_text", "reels_script", "blogger_article"], help="Format target postingan")
     parser.add_argument("--output-json", type=str, default=None, help="Jalur simpan hasil produksi dalam JSON")
     parser.add_argument("--output-md", type=str, default=None, help="Jalur simpan dokumen editorial dossier dalam Markdown")
+    parser.add_argument("--output-article-md", type=str, default=None, help="Jalur simpan berkas artikel Blogger utuh (.md) dengan YAML frontmatter")
     parser.add_argument("--list-agents", action="store_true", help="Tampilkan daftar lengkap 8 agen, jabatan, dan pola berpikirnya")
     parser.add_argument("--min-score", type=float, default=80.0, help="Nilai ambang batas kelulusan standar konten 100%%")
 
@@ -28,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.list_agents:
         personas = orchestrator.get_all_agent_personas()
         print("\n" + "=" * 80)
-        print("🏛️ DAFTAR 8 AGEN TIM KONTEN REDAKSI PADUKA SAMBAS (MD-V14)")
+        print("🏛️ DAFTAR SPESIALIS TIM KONTEN REDAKSI PADUKA SAMBAS (MD-V14)")
         print("=" * 80)
         for i, p in enumerate(personas, 1):
             print(f"\n[{i:02d}] {p.name} — {p.job_title}")
@@ -38,12 +40,16 @@ def main(argv: list[str] | None = None) -> int:
         print("\n" + "=" * 80)
         return 0
 
-    topic = args.topic or "Lonjakan Minat Publik pada Transparansi Kebijakan dan Stabilitas Ekonomi Riil"
-    print(f"\n[*] Menjalankan Facebook Content Production Pipeline 8-Agen...")
-    print(f"[*] Topik Target : {topic}")
-    print(f"[*] Format Target: {args.format}")
+    channel = args.channel.lower()
+    target_format = args.format or ("blogger_article" if channel == "blogger" else "feed_card_4_5")
+    topic = args.topic or ("Optimalisasi Ketahanan Pangan dan Hilirisasi Pertanian Daerah Sambas" if channel == "blogger" else "Lonjakan Minat Publik pada Transparansi Kebijakan dan Stabilitas Ekonomi Riil")
 
-    package = orchestrator.run_on_topic(topic=topic, category=args.category, format_type=args.format)
+    print(f"\n[*] Menjalankan Content Production Pipeline Paduka Sambas...")
+    print(f"[*] Kanal Target : {'📝 Paduka Sambas Blogspot (Artikel Panjang)' if channel == 'blogger' else '📱 Facebook Paduka Sambas (Social Copy)'}")
+    print(f"[*] Topik Target : {topic}")
+    print(f"[*] Format Target: {target_format}")
+
+    package = orchestrator.run_on_topic(topic=topic, category=args.category, format_type=target_format, channel=channel)
     score = package.quality_scorecard
 
     print(f"[+] Produksi Selesai! ID: {package.production_id}")
@@ -63,6 +69,13 @@ def main(argv: list[str] | None = None) -> int:
         with open(args.output_md, "w", encoding="utf-8") as f:
             f.write(md_text)
         print(f"[+] Dossier Editorial Markdown disimpan di: {args.output_md}")
+
+    if args.output_article_md and channel == "blogger":
+        os.makedirs(os.path.dirname(os.path.abspath(args.output_article_md)), exist_ok=True)
+        raw_article = orchestrator.render_blogger_post_markdown(package)
+        with open(args.output_article_md, "w", encoding="utf-8") as f:
+            f.write(raw_article)
+        print(f"[+] Berkas Artikel Blogger (.md) disimpan di: {args.output_article_md}")
 
     return 0
 
