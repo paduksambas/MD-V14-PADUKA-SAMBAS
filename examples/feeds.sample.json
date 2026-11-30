@@ -225,5 +225,71 @@
       "National"
     ],
     "enabled": true
+  },
+  {
+    "id": "yt-kompas-tv",
+    "name": "YouTube Kompas TV",
+    "publisher": "Kompas TV",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC5BMIWZe9isJXLZZWPWvBlg",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "youtube_verified",
+    "topics": ["National", "Breaking", "Politics"],
+    "enabled": true
+  },
+  {
+    "id": "yt-narasi",
+    "name": "YouTube Narasi Newsroom",
+    "publisher": "Narasi",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCnOf30K0d0e8M7mc4FUzR0A",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "youtube_verified",
+    "topics": ["Investigative", "Society", "Politics"],
+    "enabled": true
+  },
+  {
+    "id": "yt-metro-tv",
+    "name": "YouTube Metro TV",
+    "publisher": "Metro TV",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCzl0OrB3-ehunyotIQvK77A",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "youtube_verified",
+    "topics": ["National", "Breaking", "Politics"],
+    "enabled": true
+  },
+  {
+    "id": "yt-tvone",
+    "name": "YouTube tvOne News",
+    "publisher": "tvOne News",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCER4rvDnRBPr_ncYW4UCZjg",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "youtube_verified",
+    "topics": ["Law", "Crime", "National"],
+    "enabled": true
+  },
+  {
+    "id": "yt-bps-ri",
+    "name": "YouTube BPS RI Official",
+    "publisher": "BPS RI",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCn4IaaxHaaP-mAjZzrAtixA",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "youtube_verified",
+    "topics": ["Economy", "Statistics", "National"],
+    "enabled": true
+  },
+  {
+    "id": "google-trends-id",
+    "name": "Google Trends Indonesia",
+    "publisher": "Google Trends",
+    "url": "https://trends.google.co.id/trending/rss?geo=ID",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "trends",
+    "topics": ["Trending", "Viral", "Society"],
+    "enabled": true
   }
 ]
