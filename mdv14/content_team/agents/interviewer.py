@@ -68,7 +68,8 @@ class InterviewerAgent(BaseContentAgent):
         polling = [
             "Opsi 1: Sangat Mendukung (perlu ketegasan aturan)",
             "Opsi 2: Perlu Ditinjau Ulang (beratkan sektor riil)",
-            "Opsi 3: Masih Ragu / Menunggu Implementasi Nyata"
+            "Opsi 3: Masih Ragu / Menunggu Implementasi Nyata",
+            "Opsi 4: Ada Rekomendasi Solutif Lain (tuliskan di kolom komentar)"
         ]
 
         exp_prompt = (

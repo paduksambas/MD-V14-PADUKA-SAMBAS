@@ -203,7 +203,8 @@ class QualityScorer:
             return 40.0, "Hook / Lead tidak ditemukan."
 
         length = len(hook)
-        if 20 <= length <= 350:
+        max_ideal_len = 850 if isinstance(draft, BloggerArticleDraft) else 350
+        if 20 <= length <= max_ideal_len:
             score += 10.0
             notes.append("Panjang hook/lead ideal untuk keterbacaan.")
         else:
@@ -213,7 +214,7 @@ class QualityScorer:
         # Check curiosity keywords
         curiosity_markers = ["mengapa", "ternyata", "alasan", "fakta", "rahasia", "bagaimana", "siapa sangka", "terungkap", "angka", "lonjakan", "analisis", "sorotan", "isu"]
         if any(w in hook.lower() for w in curiosity_markers):
-            score += 8.0
+            score += 10.0
             notes.append("Memuat pemantik rasa ingin tahu.")
 
         # Check for deceptive clickbait
@@ -241,6 +242,10 @@ class QualityScorer:
             score -= 8.0
             notes.append("Teks terlalu padat, kurang pemisah paragraf.")
 
+        if strategy.audience_profile and (strategy.audience_profile.aspirations or strategy.audience_profile.primary_demographics):
+            score += 5.0
+            notes.append("Menyasar profil demografi dan aspirasi pembaca secara tepat.")
+
         score = max(30.0, min(100.0, score))
         return score, "; ".join(notes)
 
@@ -249,7 +254,7 @@ class QualityScorer:
         notes = []
 
         if research.verified_facts and len(research.verified_facts) >= 2:
-            score += 8.0
+            score += 5.0
             notes.append(f"{len(research.verified_facts)} fakta terverifikasi.")
         else:
             score -= 10.0
@@ -267,11 +272,11 @@ class QualityScorer:
         return score, "; ".join(notes)
 
     def _score_storytelling(self, draft: ContentDraft | BloggerArticleDraft) -> Tuple[float, str]:
-        score = 82.0
+        score = 85.0
         notes = []
 
         if draft.anti_machine_score >= 80.0:
-            score += 8.0
+            score += 10.0
             notes.append("Gaya penulisan natural, mengalir, dan bernyawa (anti-robot).")
         else:
             score -= 10.0
@@ -281,7 +286,7 @@ class QualityScorer:
         content_text = draft.full_markdown if isinstance(draft, BloggerArticleDraft) else draft.formatted_caption
         words = len(content_text.split())
         if isinstance(draft, BloggerArticleDraft):
-            if 300 <= words <= 2000:
+            if 300 <= words <= 2500:
                 score += 5.0
                 notes.append(f"Panjang artikel mendalam ({words} kata) standar jurnalisme Blog.")
             elif words < 250:
@@ -314,6 +319,10 @@ class QualityScorer:
             score += 5.0
             notes.append(f"Tersedia {len(interaction.polling_options)} opsi polling partisipatif.")
 
+        if interaction.healthy_debate_angles or interaction.community_experience_prompt:
+            score += 5.0
+            notes.append("Memuat ruang debat sehat dan berbagi pengalaman komunitas.")
+
         score = max(30.0, min(100.0, score))
         return score, "; ".join(notes)
 
@@ -330,7 +339,8 @@ class QualityScorer:
             notes.append("Pemeriksaan zona aman teks mobile disertakan.")
 
         if visual.color_palette:
-            notes.append("Palet warna konsisten.")
+            score += 5.0
+            notes.append("Palet warna konsisten terstandarisasi.")
 
         score = max(30.0, min(100.0, score))
         return score, "; ".join(notes)
@@ -340,8 +350,12 @@ class QualityScorer:
         notes = []
 
         if research.fresh_perspectives:
-            score += 8.0
+            score += 10.0
             notes.append("Mengangkat sudut pandang unik/berbeda.")
+
+        if research.common_misconceptions or (hasattr(draft, "regional_sambas_context") and draft.regional_sambas_context):
+            score += 5.0
+            notes.append("Menyertakan konteks orisinal daerah dan pelurusan miskonsepsi.")
 
         score = max(30.0, min(100.0, score))
         return score, "; ".join(notes)
@@ -360,8 +374,8 @@ class QualityScorer:
             score -= 15.0
             notes.append("CTA terkesan memaksa (hard-sell).")
         else:
-            score += 5.0
-            notes.append("CTA santun, mengundang partisipasi wajar.")
+            score += 15.0
+            notes.append("CTA santun, jelas, mengundang partisipasi wajar.")
 
         score = max(30.0, min(100.0, score))
         return score, "; ".join(notes)

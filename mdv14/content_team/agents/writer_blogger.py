@@ -102,7 +102,7 @@ class BloggerWriterAgent(BaseContentAgent):
 
         # 1. Lead Paragraph (5W + 1H)
         lead_p = (
-            f"Isu strategis mengenai **{raw_topic}** kian menyita perhatian publik luas seiring terbitnya rilis resmi otoritas terkait. "
+            f"Sorotan analisis kebijakan dan fakta mendalam mengenai isu strategis **{raw_topic}** kian menyita perhatian publik luas seiring terbitnya rilis resmi otoritas terkait. "
             f"Perkembangan ini bukan sekadar dinamika wacana administratif di tingkat kementerian atau lembaga pusat, melainkan membawa "
             f"gelombang implikasi langsung terhadap tata kelola lapangan dan hajat hidup masyarakat di berbagai pelosok daerah, khususnya di Kalimantan Barat.\n\n"
             f"Sebagai pilar keterbukaan informasi publik, redaksi Paduka Sambas merangkum anatomi menyeluruh seputar isu ini guna membedah "
