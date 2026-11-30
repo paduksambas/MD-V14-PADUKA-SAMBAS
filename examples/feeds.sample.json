@@ -108,16 +108,17 @@
   },
   {
     "id": "detik-sport",
-    "name": "Detikcom Sepakbola",
+    "name": "Detikcom Sport & Sepakbola",
     "publisher": "detikcom",
     "url": "https://sport.detik.com/rss",
     "country": "Indonesia",
     "language": "id",
     "source_type": "news",
     "topics": [
-      "Indonesia",
+      "Olahraga",
       "Sports",
-      "Football"
+      "Football",
+      "Indonesia"
     ],
     "enabled": true
   },
@@ -234,7 +235,11 @@
     "country": "Indonesia",
     "language": "id",
     "source_type": "youtube_verified",
-    "topics": ["National", "Breaking", "Politics"],
+    "topics": [
+      "National",
+      "Breaking",
+      "Politics"
+    ],
     "enabled": true
   },
   {
@@ -245,7 +250,11 @@
     "country": "Indonesia",
     "language": "id",
     "source_type": "youtube_verified",
-    "topics": ["Investigative", "Society", "Politics"],
+    "topics": [
+      "Investigative",
+      "Society",
+      "Politics"
+    ],
     "enabled": true
   },
   {
@@ -256,7 +265,11 @@
     "country": "Indonesia",
     "language": "id",
     "source_type": "youtube_verified",
-    "topics": ["National", "Breaking", "Politics"],
+    "topics": [
+      "National",
+      "Breaking",
+      "Politics"
+    ],
     "enabled": true
   },
   {
@@ -267,7 +280,11 @@
     "country": "Indonesia",
     "language": "id",
     "source_type": "youtube_verified",
-    "topics": ["Law", "Crime", "National"],
+    "topics": [
+      "Law",
+      "Crime",
+      "National"
+    ],
     "enabled": true
   },
   {
@@ -278,7 +295,11 @@
     "country": "Indonesia",
     "language": "id",
     "source_type": "youtube_verified",
-    "topics": ["Economy", "Statistics", "National"],
+    "topics": [
+      "Economy",
+      "Statistics",
+      "National"
+    ],
     "enabled": true
   },
   {
@@ -289,7 +310,219 @@
     "country": "Indonesia",
     "language": "id",
     "source_type": "trends",
-    "topics": ["Trending", "Viral", "Society"],
+    "topics": [
+      "Trending",
+      "Viral",
+      "Society"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "detik-inet",
+    "name": "Detikcom INET & Gadget",
+    "publisher": "detikcom",
+    "url": "https://inet.detik.com/rss",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "news",
+    "topics": [
+      "Gadget",
+      "Technology",
+      "Review",
+      "Indonesia"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "jagat-review",
+    "name": "Jagat Review Gadget & Hardware",
+    "publisher": "Jagat Review",
+    "url": "https://www.jagatreview.com/feed/",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "blog",
+    "topics": [
+      "Gadget",
+      "Review",
+      "Hardware",
+      "Indonesia"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "gsmarena",
+    "name": "GSMArena Smartphone & Reviews",
+    "publisher": "GSMArena",
+    "url": "https://www.gsmarena.com/rss-news-reviews.php3",
+    "country": "Global",
+    "language": "en",
+    "source_type": "news",
+    "topics": [
+      "Gadget",
+      "Review",
+      "Smartphone",
+      "Global"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "the-verge",
+    "name": "The Verge Tech & Gadgets",
+    "publisher": "The Verge",
+    "url": "https://www.theverge.com/rss/index.xml",
+    "country": "United States",
+    "language": "en",
+    "source_type": "news",
+    "topics": [
+      "Technology",
+      "Gadget",
+      "Review",
+      "Global"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "gnews-gadget-id",
+    "name": "Google News Gadget & Review Indonesia",
+    "publisher": "Google News",
+    "url": "https://news.google.com/rss/search?q=gadget+review+smartphone+indonesia+when:2d&hl=id&gl=ID&ceid=ID:id",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "trends",
+    "topics": [
+      "Gadget",
+      "Review",
+      "Trending",
+      "Indonesia"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "gnews-ai-id",
+    "name": "Google News Kecerdasan Buatan & AI Indonesia",
+    "publisher": "Google News",
+    "url": "https://news.google.com/rss/search?q=kecerdasan+buatan+OR+artificial+intelligence+indonesia+when:2d&hl=id&gl=ID&ceid=ID:id",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "trends",
+    "topics": [
+      "Technology",
+      "AI",
+      "Innovation",
+      "Indonesia"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "cnn-olahraga",
+    "name": "CNN Indonesia Olahraga",
+    "publisher": "CNN Indonesia",
+    "url": "https://www.cnnindonesia.com/olahraga/rss",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "news",
+    "topics": [
+      "Olahraga",
+      "Sports",
+      "Football",
+      "Indonesia"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "antara-olahraga",
+    "name": "ANTARA News Olahraga",
+    "publisher": "ANTARA",
+    "url": "https://www.antaranews.com/rss/olahraga.xml",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "news",
+    "topics": [
+      "Olahraga",
+      "Sports",
+      "National",
+      "Indonesia"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "gnews-timnas-id",
+    "name": "Google News Sepak Bola Timnas Indonesia",
+    "publisher": "Google News",
+    "url": "https://news.google.com/rss/search?q=timnas+indonesia+sepak+bola+when:2d&hl=id&gl=ID&ceid=ID:id",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "trends",
+    "topics": [
+      "Olahraga",
+      "Football",
+      "Timnas",
+      "Indonesia"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "gnews-badminton-id",
+    "name": "Google News Bulutangkis Indonesia",
+    "publisher": "Google News",
+    "url": "https://news.google.com/rss/search?q=bulutangkis+indonesia+badminton+when:2d&hl=id&gl=ID&ceid=ID:id",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "trends",
+    "topics": [
+      "Olahraga",
+      "Badminton",
+      "Sports",
+      "Indonesia"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "detik-oto",
+    "name": "Detikcom Otomotif & Kendaraan",
+    "publisher": "detikcom",
+    "url": "https://oto.detik.com/rss",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "news",
+    "topics": [
+      "Otomotif",
+      "Automotive",
+      "EV",
+      "Indonesia"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "detik-health",
+    "name": "Detikcom Health & Gaya Hidup Sehat",
+    "publisher": "detikcom",
+    "url": "https://health.detik.com/rss",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "news",
+    "topics": [
+      "Kesehatan",
+      "Health",
+      "Lifestyle",
+      "Indonesia"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "gnews-sambas-kalbar",
+    "name": "Google News Radar Sambas & Kalimantan Barat",
+    "publisher": "Google News",
+    "url": "https://news.google.com/rss/search?q=sambas+OR+kalimantan+barat+when:2d&hl=id&gl=ID&ceid=ID:id",
+    "country": "Indonesia",
+    "language": "id",
+    "source_type": "trends",
+    "topics": [
+      "Daerah",
+      "Sambas",
+      "Kalbar",
+      "Indonesia"
+    ],
     "enabled": true
   }
 ]
