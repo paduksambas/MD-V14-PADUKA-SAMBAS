@@ -55,7 +55,7 @@ jobs:
           test "$(find public -type f | wc -l)" -eq 1
           test "$(find public -type f -name '*.json' | wc -l)" -eq 0
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
